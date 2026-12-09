@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Bell, BellOff, Send, X } from "lucide-react";
-import { botChimePlayed, isBotMuted, setBotMuted, tryScrollChime } from "@/components/lab/sound";
+import { isBotMuted, playBotNotificationSound, setBotMuted } from "@/components/lab/sound";
 import { useHome } from "./context";
 
 type Msg = { role: "user" | "bot"; text: string };
@@ -23,7 +23,8 @@ function BotFace({ className = "h-8 w-8" }: { className?: string }) {
 }
 
 const POP_EASE = [0.34, 1.56, 0.64, 1] as const;
-const BUBBLE_KEY = "robobala_bot_bubble_seen";
+const AUTO_OPEN_KEY = "robobala_bot_auto_opened";
+const AUTO_OPEN_MS = 6000;
 
 export default function AiBala({ visible = true, mode = "parent" }: { visible?: boolean; mode?: "kid" | "parent" }) {
   const { t: tr, lang } = useHome();
@@ -71,25 +72,44 @@ export default function AiBala({ visible = true, mode = "parent" }: { visible?: 
     }
   }, [open]);
 
-  // The robot finished assembling (scroll position) → the assistant appears with its welcome bubble.
+  // ~6 seconds after the visitor arrives, AI Bala opens its chat window by itself with the
+  // notification sound (once per browser session). Browsers allow sound only after the visitor has
+  // clicked, tapped or pressed a key on the page; if that has not happened yet, the window still opens
+  // and the sound plays on the visitor's first tap or key press.
   useEffect(() => {
     if (!visible) return;
-    const t = window.setTimeout(() => {
-      if (openRef.current) return;
-      let seen = false;
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(AUTO_OPEN_KEY) === "1";
+    } catch {
+      /* ignore */
+    }
+    if (seen) return;
+    let detach = () => {};
+    const timer = window.setTimeout(() => {
       try {
-        seen = sessionStorage.getItem(BUBBLE_KEY) === "1";
-        sessionStorage.setItem(BUBBLE_KEY, "1");
+        sessionStorage.setItem(AUTO_OPEN_KEY, "1");
       } catch {
         /* ignore */
       }
-      if (!seen) {
-        bubbleRef.current = true;
-        setBubble(true);
+      if (!openRef.current) {
+        openRef.current = true;
+        setOpen(true);
       }
-      tryScrollChime(); // checkpoint 1: robot is ready
-    }, 350);
-    return () => window.clearTimeout(t);
+      if (isBotMuted()) return;
+      if (playBotNotificationSound(false)) return;
+      const onFirstGesture = () => {
+        detach();
+        if (openRef.current) playBotNotificationSound(true);
+      };
+      const events = ["pointerdown", "keydown", "touchstart"] as const;
+      events.forEach((ev) => window.addEventListener(ev, onFirstGesture, { once: true, passive: true }));
+      detach = () => events.forEach((ev) => window.removeEventListener(ev, onFirstGesture));
+    }, AUTO_OPEN_MS);
+    return () => {
+      window.clearTimeout(timer);
+      detach();
+    };
   }, [visible]);
 
   // Auto-hide the bubble after a while.
@@ -101,26 +121,6 @@ export default function AiBala({ visible = true, mode = "parent" }: { visible?: 
     }, 12000);
     return () => window.clearTimeout(t);
   }, [bubble]);
-
-  // Checkpoints 2 and 3: reaching the courses and the trial-lesson form while scrolling.
-  // If the browser did not allow sound at checkpoint 1, the ping plays here instead (once per session).
-  useEffect(() => {
-    if (!visible || typeof IntersectionObserver === "undefined") return;
-    const targets = ["kurslar", "sinaq"].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting) || botChimePlayed() || isBotMuted()) return;
-        tryScrollChime();
-        if (botChimePlayed() && !openRef.current) {
-          bubbleRef.current = true;
-          setBubble(true);
-        }
-      },
-      { threshold: 0.2 },
-    );
-    targets.forEach((t) => io.observe(t));
-    return () => io.disconnect();
-  }, [visible]);
 
   const openChat = () => {
     openRef.current = true;

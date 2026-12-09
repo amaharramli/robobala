@@ -20,6 +20,7 @@ import { ContactSection } from "./Contact";
 import Lessons from "./Lessons";
 import Reviews from "./Reviews";
 import Faq from "./Faq";
+import { ExitOffer, StickyCta } from "./CtaKit";
 
 const LANG_KEY = "robobala_lang";
 
@@ -130,7 +131,9 @@ export default function HomeClient({
         <ContactSection />
       </main>
       <Footer />
-      <AiBala visible={robotReady} mode={mode} />
+      <StickyCta />
+      <ExitOffer />
+      <AiBala visible mode={mode} />
     </HomeContext.Provider>
   );
 }

@@ -220,6 +220,21 @@ export interface Dict {
     mailSubject: string;
   };
   lock: { title: string; tape: string };
+  cta: {
+    seatsLeft: (n: number) => string;
+    seatsHint: string;
+    trial: string;
+    whatsapp: string;
+    kidBuild: string;
+    kidHint: string;
+    exitBadge: string;
+    exitTitle: string;
+    exitText: string;
+    exitPoints: string[];
+    exitPrimary: string;
+    exitWa: string;
+    exitLater: string;
+  };
   lessons: {
     eyebrow: string;
     title: string;
@@ -656,6 +671,21 @@ const az: Dict = {
     mailSubject: "RoboBala — sual",
   },
   lock: { title: "Gizli zona! 🕵️", tape: "⚠ YALNIZ VALİDEYNLƏR ÜÇÜN ⚠ GİRİŞ QADAĞANDIR ⚠ GİZLİ ZONA " },
+  cta: {
+    seatsLeft: (n) => `Bu ay cəmi ${n} boş yer qalıb`,
+    seatsHint: "Qruplar ən çox 6 uşaqdan ibarətdir",
+    trial: "Pulsuz sınaq dərsi",
+    whatsapp: "WhatsApp",
+    kidBuild: "Öz robotunu yarat",
+    kidHint: "3 addım · 1 dəqiqə",
+    exitBadge: "Gedirsiniz?",
+    exitTitle: "İlk dərs bizdən — tamamilə pulsuz",
+    exitText: "60 dəqiqəlik sınaq dərsində övladınız ilk robotunu elə ilk gün işə salacaq.",
+    exitPoints: ["Heç bir öhdəlik yoxdur", "Mentor 24 saat ərzində zəng edir", "Qrupda ən çox 6 uşaq"],
+    exitPrimary: "Pulsuz yer tut",
+    exitWa: "WhatsApp-da soruş",
+    exitLater: "Sonra baxaram",
+  },
   footer: {
     about: "Bakıda 7–14 yaşlı uşaqlar üçün robototexnika, Arduino, kodlaşdırma və süni intellekt akademiyası. Əyani və online.",
     rights: "Bütün hüquqlar qorunur.",
@@ -1060,6 +1090,21 @@ const ru: Dict = {
     mailSubject: "RoboBala — вопрос",
   },
   lock: { title: "Секретная зона! 🕵️", tape: "⚠ ТОЛЬКО ДЛЯ РОДИТЕЛЕЙ ⚠ ВХОД ВОСПРЕЩЁН ⚠ СЕКРЕТНАЯ ЗОНА " },
+  cta: {
+    seatsLeft: (n) => `В этом месяце осталось всего ${n} мест`,
+    seatsHint: "В группе не больше 6 детей",
+    trial: "Бесплатный пробный урок",
+    whatsapp: "WhatsApp",
+    kidBuild: "Создай своего робота",
+    kidHint: "3 шага · 1 минута",
+    exitBadge: "Уже уходите?",
+    exitTitle: "Первый урок — полностью бесплатно",
+    exitText: "За 60 минут пробного урока ваш ребёнок запустит своего первого робота в первый же день.",
+    exitPoints: ["Никаких обязательств", "Ментор позвонит в течение 24 часов", "В группе не больше 6 детей"],
+    exitPrimary: "Занять бесплатное место",
+    exitWa: "Спросить в WhatsApp",
+    exitLater: "Посмотрю позже",
+  },
   footer: {
     about: "Академия робототехники, Arduino, программирования и искусственного интеллекта для детей 7–14 лет в Баку. Очно и онлайн.",
     rights: "Все права защищены.",
@@ -1464,6 +1509,21 @@ const en: Dict = {
     mailSubject: "RoboBala — question",
   },
   lock: { title: "Secret zone! 🕵️", tape: "⚠ PARENTS ONLY ⚠ DO NOT CROSS ⚠ SECRET ZONE " },
+  cta: {
+    seatsLeft: (n) => `Only ${n} spots left this month`,
+    seatsHint: "Groups have at most 6 kids",
+    trial: "Free trial lesson",
+    whatsapp: "WhatsApp",
+    kidBuild: "Build your robot",
+    kidHint: "3 steps · 1 minute",
+    exitBadge: "Leaving already?",
+    exitTitle: "The first lesson is on us — completely free",
+    exitText: "In a 60-minute trial lesson your child gets their first robot running on day one.",
+    exitPoints: ["No commitment", "A mentor calls within 24 hours", "At most 6 kids per group"],
+    exitPrimary: "Book a free spot",
+    exitWa: "Ask on WhatsApp",
+    exitLater: "Maybe later",
+  },
   footer: {
     about: "A robotics, Arduino, coding and AI academy for children aged 7–14 in Baku. In person and online.",
     rights: "All rights reserved.",
