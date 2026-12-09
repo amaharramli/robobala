@@ -100,7 +100,7 @@ export function LangSwitcher() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-11 z-50 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lift"
+            className="absolute right-0 top-11 z-50 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lift"
           >
             {LANGS.map((l) => {
               const active = l.code === lang;
@@ -119,7 +119,7 @@ export function LangSwitcher() {
                     }`}
                   >
                     <Flag code={l.code} />
-                    <span className="flex-1">{l.name}</span>
+                    <span className="flex-1 whitespace-nowrap">{l.name}</span>
                     {active && <Check className="h-4 w-4" />}
                   </button>
                 </li>
