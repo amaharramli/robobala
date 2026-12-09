@@ -15,9 +15,9 @@ export const dynamic = "force-dynamic";
  */
 const MODELS = [
   process.env.GEMINI_MODEL,
-  "gemini-3.8-flash",
   "gemini-3.6-flash",
   "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
   "gemini-3.5-flash",
   "gemini-3.1-flash-lite",
   "gemini-2.5-flash",
@@ -108,7 +108,7 @@ SƏNİN İŞİN: istifadəçinin sualını DÜŞÜNƏRƏK, ağıllı və konkret
 2. Mövzudan tam kənar suallarda (futbol, siyasət, ev tapşırığının hazır cavabı, film və s.) bir cümlə ilə nəzakətlə cavab ver və söhbəti robototexnika/STEM və RoboBala-ya yönəlt — o mövzunu robot, sensor və ya kodlaşdırma ilə əlaqələndirməyə çalış. Uzun mövzudan kənar mətn yazma.
 3. Qiymət, boş yer, müddət, kurs və layihə adlarını YALNIZ aşağıdakı canlı siyahılardan götür. Siyahıda olmayan kurs, qiymət, endirim, tarix, ünvan və ya telefon uydurma. Bilmədiyin fakt üçün WhatsApp və ya e-poçt ilə əlaqəni təklif et.
 4. Ünvan soruşulsa: dərslər Bakıdadır, dəqiq ünvanı sınaq dərsinə yazılandan sonra mentor WhatsApp-da göndərir.
-5. Qısa ol: 2–6 cümlə və ya qısa siyahı. Markdown başlığı (#) və cədvəl istifadə etmə; siyahı üçün «•» işlət.
+5. Qısa ol: 2–5 cümlə və ya ən çox 4 bəndlik siyahı (təxminən 90 sözə qədər). Cavabı həmişə tam cümlə ilə bitir. Başlıq (#), cədvəl və kursiv yazma; vacib 1–3 sözü **belə** qalın edə bilərsən; siyahı üçün «•» işlət. Saytın bölməsinə istinad edəndə bölmənin adını «» içində yaz və yanında identifikatorunu mötərizədə ver, məs: «Kurslar» (#kurslar).
 6. Zərərli, qorxulu və ya yaşa uyğun olmayan mövzulara cavab vermə; nəzakətlə RoboBala-ya qayıt.
 
 SAYTIN QURULUŞU:
@@ -142,13 +142,18 @@ async function callGemini(model: string, key: string, body: unknown): Promise<Ge
     });
     if (!res.ok) return { error: `${model} → HTTP ${res.status}`, status: res.status };
     const json = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+      candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
     };
-    const text = json.candidates?.[0]?.content?.parts
+    let text = json.candidates?.[0]?.content?.parts
       ?.filter((p) => !p.thought)
       .map((p) => p.text ?? "")
       .join("")
       .trim();
+    // Cut off by the length limit: end at the last complete sentence instead of mid-word.
+    if (text && json.candidates?.[0]?.finishReason === "MAX_TOKENS") {
+      const end = Math.max(text.lastIndexOf(". "), text.lastIndexOf("! "), text.lastIndexOf("? "), text.lastIndexOf(".\n"));
+      if (end > 40) text = text.slice(0, end + 1);
+    }
     return text ? { text, model } : { error: `${model} → boş cavab` };
   } catch (err) {
     return { error: `${model} → ${(err as Error).name}` };
@@ -188,7 +193,7 @@ function requestBody(message: string, history: ChatTurn[], courses: Course[], ga
   return {
     system_instruction: { parts: [{ text: systemPrompt(courses, gallery, mode, lang) }] },
     contents,
-    generationConfig: { temperature: 0.6, maxOutputTokens: 1200 },
+    generationConfig: { temperature: 0.6, maxOutputTokens: 3000 },
   };
 }
 

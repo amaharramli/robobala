@@ -4,7 +4,39 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Bell, BellOff, Send, X } from "lucide-react";
 import { isBotMuted, playBotNotificationSound, setBotMuted } from "@/components/lab/sound";
-import { useHome } from "./context";
+import { scrollToId, useHome } from "./context";
+
+const SECTION_IDS = ["robot-yig", "mini-lab", "inkisaf", "qalereya", "kurslar", "dersler", "reyler", "suallar", "sinaq", "elaqe"];
+const KID_ONLY = ["robot-yig", "mini-lab"];
+const GO: Record<string, string> = { az: "bax", ru: "смотреть", en: "view" };
+const TOKEN = new RegExp(`(\\*\\*[^*\\n]+\\*\\*|\\s?\\(?#(?:${SECTION_IDS.join("|")})\\)?)`, "g");
+
+/** Bot text → React: **bold** becomes <strong>, (#section) becomes a small "view →" button. */
+function RichText({ text, lang, onGo }: { text: string; lang: string; onGo: (id: string) => void }) {
+  const parts = text.replace(/^#{1,6}\s+/gm, "").split(TOKEN);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (!part) return null;
+        if (part.startsWith("**") && part.endsWith("**")) return <strong key={i} className="font-semibold text-navy">{part.slice(2, -2)}</strong>;
+        const m = part.match(/#([a-z-]+)/);
+        if (m && SECTION_IDS.includes(m[1]) && /^\s?\(?#[a-z-]+\)?$/.test(part)) {
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => onGo(m[1])}
+              className="mx-0.5 inline-flex items-center rounded-full bg-trust-50 px-2 py-0.5 align-baseline text-xs font-bold text-trust-700 hover:bg-trust-100"
+            >
+              {GO[lang] ?? GO.az} →
+            </button>
+          );
+        }
+        return <span key={i}>{part}</span>;
+      })}
+    </>
+  );
+}
 
 type Msg = { role: "user" | "bot"; text: string };
 
@@ -27,7 +59,7 @@ const AUTO_OPEN_KEY = "robobala_bot_auto_opened";
 const AUTO_OPEN_MS = 6000;
 
 export default function AiBala({ visible = true, mode = "parent" }: { visible?: boolean; mode?: "kid" | "parent" }) {
-  const { t: tr, lang } = useHome();
+  const { t: tr, lang, setMode } = useHome();
   const A = tr.ai;
   const greeting = (m: "kid" | "parent"): Msg => ({ role: "bot", text: m === "kid" ? A.greetingKid : A.greetingParent });
   const chips = mode === "kid" ? A.chipsKid : A.chipsParent;
@@ -121,6 +153,16 @@ export default function AiBala({ visible = true, mode = "parent" }: { visible?: 
     }, 12000);
     return () => window.clearTimeout(t);
   }, [bubble]);
+
+  const goTo = (id: string) => {
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
+      openRef.current = false;
+      setOpen(false);
+    }
+    if (document.getElementById(id)) return scrollToId(id);
+    setMode(KID_ONLY.includes(id) ? "kid" : "parent");
+    window.setTimeout(() => scrollToId(id), 450);
+  };
 
   const openChat = () => {
     openRef.current = true;
@@ -257,7 +299,7 @@ export default function AiBala({ visible = true, mode = "parent" }: { visible?: 
                         : "rounded-bl-md border border-slate-200 bg-white text-slate-700"
                     }`}
                   >
-                    {m.text}
+                    {m.role === "bot" ? <RichText text={m.text} lang={lang} onGo={goTo} /> : m.text}
                   </p>
                 </motion.div>
               ))}
