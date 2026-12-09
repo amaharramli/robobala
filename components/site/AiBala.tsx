@@ -13,7 +13,7 @@ const TOKEN = new RegExp(`(\\*\\*[^*\\n]+\\*\\*|\\s?\\(?#(?:${SECTION_IDS.join("
 
 /** Bot text → React: **bold** becomes <strong>, (#section) becomes a small "view →" button. */
 function RichText({ text, lang, onGo }: { text: string; lang: string; onGo: (id: string) => void }) {
-  const parts = text.replace(/^#{1,6}\s+/gm, "").split(TOKEN);
+  const parts = text.replace(/^#{1,6}\s+/gm, "").replace(/`([^`]+)`/g, "$1").split(TOKEN);
   return (
     <>
       {parts.map((part, i) => {
